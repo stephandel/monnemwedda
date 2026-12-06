@@ -1,0 +1,403 @@
+/* app.css – Monnemwedda. Alle Werte aus tokens.css; keine festen Farben, Größen oder Abstände.
+   Maßstab ist die Vorschau des Design-Konfigurators (Anordnung „WetterPro“, Himmel als Hintergrund, Glas-Kacheln, schwebende Pille). */
+
+/* ---------- Farbwelten (DESIGN.md „Farbe in der App umschaltbar“, wörtlich übernommen) ---------- */
+:root[data-farbe="wetterpro-glas"] { --akzent: #1B62ED; --akzent-hover: #1350C7; --akzent-tint: #E1EBFE; --auf-akzent: #FFFFFF; --bg: #F2F2F8; --bg-2: #FFFFFF; }
+@media (prefers-color-scheme: dark) {
+  :root[data-farbe="wetterpro-glas"] { --akzent: #3F83F4; --akzent-hover: #5C98FC; --akzent-tint: #0A2655; --auf-akzent: #000000; --bg: #000000; --bg-2: #1C1C1E; }
+}
+:root[data-farbe="apple-grun"] { --akzent: #197519; --akzent-hover: #0D5F10; --akzent-tint: #D2F8CE; --auf-akzent: #FFFFFF; --bg: #F2F2F8; --bg-2: #FFFFFF; }
+@media (prefers-color-scheme: dark) {
+  :root[data-farbe="apple-grun"] { --akzent: #219A23; --akzent-hover: #3BAD39; --akzent-tint: #013403; --auf-akzent: #000000; --bg: #000000; --bg-2: #1C1C1E; }
+}
+:root[data-farbe="abendrot"] { --akzent: #B74F1C; --akzent-hover: #983F15; --akzent-tint: #FFE5DA; --auf-akzent: #FFFFFF; --bg: #F6F1EE; --bg-2: #FFFDFC; }
+@media (prefers-color-scheme: dark) {
+  :root[data-farbe="abendrot"] { --akzent: #EE6012; --akzent-hover: #F67A42; --akzent-tint: #481801; --auf-akzent: #000000; --bg: #1A120F; --bg-2: #2B221E; }
+}
+:root[data-farbe="bernstein"] { --akzent: #A95712; --akzent-hover: #8F4A10; --akzent-tint: #FDE6D8; --auf-akzent: #FFFFFF; --bg: #F2F2F8; --bg-2: #FFFFFF; }
+@media (prefers-color-scheme: dark) {
+  :root[data-farbe="bernstein"] { --akzent: #D97012; --akzent-hover: #EE8330; --akzent-tint: #421D00; --auf-akzent: #000000; --bg: #000000; --bg-2: #1C1C1E; }
+}
+:root[data-farbe="petrol"] { --akzent: #12766A; --akzent-hover: #086056; --akzent-tint: #CBF5ED; --auf-akzent: #FFFFFF; --bg: #F2F2F8; --bg-2: #FFFFFF; }
+@media (prefers-color-scheme: dark) {
+  :root[data-farbe="petrol"] { --akzent: #0E9888; --akzent-hover: #31AB99; --akzent-tint: #04302A; --auf-akzent: #000000; --bg: #000000; --bg-2: #1C1C1E; }
+}
+
+/* ---------- Abgeleitete Werte (alles aus tokens.css gemischt) ----------
+   Text liegt auf Glas über dem Himmel. Nebentext wird deshalb aus der Textfarbe gemischt, damit er überall 4,5:1 erreicht.
+   Bei dunklem Himmel (alles außer „klar“) setzt app.js data-ton="dunkel" und übernimmt die Dunkel-Werte aus tokens.css. */
+:root {
+  --label-2: color-mix(in srgb, var(--label) 86%, transparent);
+  --akzent-text: color-mix(in srgb, var(--akzent) 70%, var(--label));
+  --himmel: var(--himmel-klar);
+  --auf-bild: var(--bg-2);                                             /* Schrift auf Fotos und dunkler Karte */
+  --bild-band: color-mix(in srgb, var(--label) 55%, transparent);      /* dunkles Band hinter Schrift auf Fotos */
+  --warn-1: color-mix(in oklch, var(--orange) 55%, var(--gruen));
+  --warn-2: var(--orange);
+  --warn-3: var(--rot);
+  --warn-4: color-mix(in oklch, var(--rot) 55%, var(--akzent));
+  --leiste-polster: 5px;                                               /* Innenabstand der Pille wie in der Vorschau */
+}
+@media (prefers-color-scheme: dark) { :root { --auf-bild: var(--label); --bild-band: color-mix(in srgb, var(--bg) 55%, transparent); } }
+:root[data-ton="dunkel"] { --auf-bild: var(--label); --bild-band: color-mix(in srgb, var(--bg) 55%, transparent); }
+:root[data-himmel="daemmerung"] { --himmel: var(--himmel-daemmerung); }
+:root[data-himmel="bewoelkt"] { --himmel: var(--himmel-bewoelkt); }
+:root[data-himmel="nebel"] { --himmel: var(--himmel-nebel); }
+:root[data-himmel="regen"] { --himmel: var(--himmel-regen); }
+:root[data-himmel="gewitter"] { --himmel: var(--himmel-gewitter); }
+:root[data-himmel="schnee"] { --himmel: var(--himmel-schnee); }
+:root[data-himmel="nacht"] { --himmel: var(--himmel-nacht); }
+
+html { font-size: 100%; background: var(--bg); }
+body { min-height: 100dvh; font-family: var(--font); line-height: var(--lh); background: none; color: var(--label); overflow-x: hidden; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+.ikon { width: var(--ikon-groesse); height: var(--ikon-groesse); flex: none; display: block; }
+:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
+:root[data-ton="dunkel"] :focus-visible { outline-color: var(--label); }
+button { -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+.nur-vorleser { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Himmel ---------- */
+.himmel { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.himmel-verlauf { position: absolute; inset: -12%; background: var(--himmel); transform: translate(var(--himmel-dx, 0px), var(--himmel-dy, 0px)); transition: transform 600ms ease-out; }
+.himmel-verlauf::after { content: ""; position: absolute; inset: 0; background: var(--himmel-neu, none); opacity: 0; transition: opacity 1s; }
+.himmel.wechselt .himmel-verlauf::after { opacity: 1; }
+.himmel-licht { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; left: 62%; top: 6%; transform: translate(-50%, -50%); opacity: 0; transition: opacity 1s;
+  background: radial-gradient(circle, color-mix(in srgb, var(--orange) 35%, var(--auf-akzent-hell, white)) 0%, color-mix(in srgb, var(--orange) 25%, transparent) 45%, transparent 70%); filter: blur(30px); }
+.himmel[data-licht="sonne"] .himmel-licht { opacity: 1; }
+.himmel[data-licht="mond"] .himmel-licht { opacity: .5; width: 40%; background: radial-gradient(circle, white 0%, color-mix(in srgb, white 20%, transparent) 45%, transparent 70%); }
+.himmel-schleier { position: absolute; inset: 0; background: black; opacity: var(--abdunkeln); }
+.himmel-effekte { position: absolute; inset: 0; overflow: hidden; }
+.himmel-effekte i { position: absolute; display: block; }
+.fx-wolke { left: var(--x); top: var(--y); width: var(--w); aspect-ratio: 2.4; border-radius: var(--r-chip); background: color-mix(in srgb, white calc(var(--a) * 100%), transparent); filter: blur(16px); animation: fx-zieh var(--t, 80s) linear infinite alternate; }
+.fx-wolke.fx-band { aspect-ratio: 6; filter: blur(12px); }
+.fx-regen { inset: -10% -20%; rotate: 10deg; background-image: radial-gradient(1px 9px, color-mix(in srgb, white 55%, transparent), transparent), radial-gradient(1px 7px, color-mix(in srgb, white 35%, transparent), transparent); background-size: 23px 47px, 37px 61px; background-position: 0 0, 11px 20px; animation: fx-regen .6s linear infinite; }
+.fx-schnee { inset: -10%; background-image: radial-gradient(2.2px 2.2px, color-mix(in srgb, white 95%, transparent), transparent), radial-gradient(1.6px 1.6px, color-mix(in srgb, white 70%, transparent), transparent); background-size: 41px 43px, 67px 59px; background-position: 0 0, 20px 30px; animation: fx-schnee 7s linear infinite; }
+.fx-sterne { inset: 0 0 35%; background-image: radial-gradient(1px 1px, white, transparent), radial-gradient(1.4px 1.4px, color-mix(in srgb, white 85%, transparent), transparent), radial-gradient(1px 1px, color-mix(in srgb, white 60%, transparent), transparent); background-size: 53px 71px, 97px 83px, 31px 43px; background-position: 0 0, 30px 20px, 12px 9px; -webkit-mask-image: linear-gradient(black 40%, transparent); mask-image: linear-gradient(black 40%, transparent); animation: fx-funkeln 4s ease-in-out infinite alternate; }
+.fx-blitz { inset: 0; background: radial-gradient(circle at 35% 15%, color-mix(in srgb, white 90%, transparent), color-mix(in srgb, white 22%, transparent) 45%, transparent 70%); opacity: 0; animation: fx-blitz 8s linear infinite; }
+/* nur transform und opacity bewegen sich */
+@keyframes fx-zieh { from { transform: translateX(-12%); } to { transform: translateX(22%); } }
+@keyframes fx-regen { from { transform: translateY(-61px); } to { transform: translateY(0); } }
+@keyframes fx-schnee { from { transform: translate(0, -59px); } to { transform: translate(8px, 0); } }
+@keyframes fx-funkeln { from { opacity: .55; } to { opacity: 1; } }
+@keyframes fx-blitz { 0%, 96%, 100% { opacity: 0; } 97% { opacity: .8; } 98% { opacity: .1; } 99% { opacity: .6; } }   /* höchstens 2 Blitze je 8 s */
+.himmel.still .himmel-effekte i { animation-play-state: paused; }
+.himmel.still .fx-blitz { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .himmel-effekte i { animation: none; }
+  .fx-blitz { display: none; }
+  .himmel-verlauf { transform: none; transition: none; }
+}
+
+/* ---------- Kopfzeile: schwebende Glas-Karte ---------- */
+.kopf {
+  position: fixed; z-index: 30; top: calc(var(--safe-top) + var(--s2)); left: max(var(--s2), var(--safe-left)); right: max(var(--s2), var(--safe-right));
+  min-height: var(--kopf-hoehe); padding: var(--s1) var(--s2); border-radius: var(--r-kachel);
+  display: grid; grid-template-columns: calc(var(--tap) * 2 + var(--s1)) minmax(0, 1fr) var(--tap) var(--tap); align-items: center; gap: var(--s1);
+}
+.kopf-text { min-width: 0; padding: 0 var(--s2); text-align: center; }
+.kopf-titel { font-size: var(--fs-title2); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kopf-modell { font-size: var(--fs-footnote); color: var(--label-2); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kopf-knopf { width: var(--tap); height: var(--tap); display: grid; place-items: center; color: var(--label); border-radius: var(--r-button); background: var(--fuellung); box-shadow: var(--schatten-knopf); transition: opacity var(--dauer) var(--ease), transform var(--dauer) var(--ease); }
+.kopf-knopf:active, .tippbar:active, .tab:active, .button:active, .farb-chip:active { opacity: .6; transform: scale(.97); }
+
+.meldung {
+  position: fixed; z-index: 29; top: calc(var(--kopf-hoehe) + var(--safe-top) + var(--s5)); left: 50%; transform: translateX(-50%);
+  max-width: calc(100% - 2 * var(--rand)); padding: var(--s2) var(--s4); border-radius: var(--r-chip);
+  font-size: var(--fs-footnote); font-weight: 600; text-align: center; background: var(--bg-2); color: var(--label); box-shadow: var(--schatten);
+}
+
+/* ---------- Inhalt ---------- */
+#inhalt {
+  padding: calc(var(--kopf-hoehe) + var(--safe-top) + var(--s2) + var(--s3)) max(var(--rand), var(--safe-right))
+           calc(var(--leiste-hoehe) + var(--safe-bottom) + var(--s8) + var(--s4)) max(var(--rand), var(--safe-left));
+  max-width: 1100px; margin: 0 auto; min-height: 100dvh;
+}
+.reiter { animation: ein var(--dauer) ease-out; }
+.reiter:focus { outline: none; }
+@keyframes ein { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .reiter { animation-duration: .2s; } }
+/* liegt auf einer eigenen Glasfläche: auf dem blanken Himmel wäre die Schrift je nach Wetterlage zu schwach */
+.quellen-zeile { margin: var(--s4) auto 0; padding: var(--s2) var(--s3); border-radius: var(--r-kachel); font-size: var(--fs-caption); color: var(--label-2); text-align: center; max-inline-size: 65ch; box-shadow: none; }
+.quellen-zeile a, .quellen-liste a { color: inherit; }
+
+/* ---------- Kacheln: Glas über dem Himmel ---------- */
+.raster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--kachel-abstand); }
+.kachel { border-radius: var(--r-kachel); padding: var(--s4); min-width: 0; grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-content: start; }
+.kachel.glas { box-shadow: var(--schatten); }
+.kachel.voll { padding: 0; overflow: hidden; gap: 0; }
+.kachel-kopf { font-size: var(--fs-caption); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--label-2); display: flex; align-items: center; gap: var(--s2); }
+.kachel-kopf .ikon { width: var(--s4); height: var(--s4); }
+.klein { font-size: var(--fs-footnote); color: var(--label-2); }
+.wsym { display: block; }
+.wsym svg { width: 100%; height: 100%; display: block; }
+.mini { width: var(--s3); height: var(--s3); flex: none; }
+.zeile-w { display: flex; justify-content: space-between; gap: var(--s2); font-size: var(--fs-subhead); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.zeile-w span { color: var(--label-2); }
+.zeile-w b { font-weight: 600; white-space: nowrap; }
+.el { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.el-text { display: grid; gap: 1px; min-width: 0; }
+.el-text b { font-size: var(--fs-body); font-weight: 600; overflow-wrap: break-word; }
+.el-text small { font-size: var(--fs-footnote); color: var(--label-2); }
+
+/* Warnung */
+.warnung { gap: var(--s1); padding: var(--s3) var(--s4); border-left: 5px solid var(--warn); background: color-mix(in srgb, var(--warn) 30%, var(--glas-bg)); }
+.warnung[data-stufe="1"] { --warn: var(--warn-1); } .warnung[data-stufe="2"] { --warn: var(--warn-2); }
+.warnung[data-stufe="3"] { --warn: var(--warn-3); } .warnung[data-stufe="4"] { --warn: var(--warn-4); }
+.warn-zeile { display: flex; align-items: center; gap: var(--s2); min-width: 0; font-size: var(--fs-subhead); flex-wrap: wrap; }
+.warn-zeile .ikon { width: var(--s5); height: var(--s5); }
+.warn-zeile b { font-weight: 600; min-width: 0; flex: 1 1 50%; }
+.warn-stufe { font-size: var(--fs-caption); font-weight: 600; white-space: nowrap; padding: 2px var(--s2); border-radius: var(--r-chip); background: color-mix(in srgb, var(--warn) 35%, transparent); }
+.warn-zeit { font-size: var(--fs-footnote); color: var(--label-2); padding-left: calc(var(--s5) + var(--s2)); }
+
+/* Webcam (nur mit Erlaubnis des Betreibers, siehe app.js WEBCAM) */
+.webcam { position: relative; aspect-ratio: 16 / 10; color: var(--auf-bild); background: var(--fuellung); }
+.webcam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wc-kopf, .wc-fuss { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); font-size: var(--fs-footnote); font-weight: 600; }
+.wc-kopf { top: 0; background: linear-gradient(var(--bild-band), transparent); }
+.wc-kopf span { display: inline-flex; align-items: center; gap: var(--s2); }
+.wc-kopf .ikon { width: var(--s4); height: var(--s4); }
+.wc-fuss { bottom: 0; justify-content: flex-end; background: linear-gradient(transparent, var(--bild-band)); }
+.wc-fuss a { color: inherit; min-height: var(--tap); display: inline-flex; align-items: center; }
+.wc-leer { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s4); text-align: center; font-size: var(--fs-subhead); color: var(--label); }
+
+/* Aktuell */
+.aktuell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.akt-l { position: relative; display: flex; flex-direction: column; text-align: left; padding: var(--s3) var(--s3) var(--s2); border-right: 1px solid var(--trenner); min-height: calc(var(--s8) * 5.5); }
+.akt-lab { font-size: var(--fs-footnote); color: var(--label-2); font-variant-numeric: tabular-nums; }
+.akt-lab b { color: var(--label); font-weight: 600; margin-right: var(--s2); }
+.akt-l .wsym { width: calc(var(--sym-groesse) * 2.93); height: calc(var(--sym-groesse) * 2.93); margin: var(--s2) auto 0; }
+.akt-unten { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
+.akt-temp { font-family: var(--font-display); font-size: var(--fs-large-title); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.akt-rg { font-size: var(--fs-footnote); color: var(--label-2); display: inline-flex; align-items: center; gap: 3px; padding-bottom: var(--s1); white-space: nowrap; }
+.akt-r { position: relative; padding: var(--s3) var(--s3) var(--s2); font-size: var(--fs-subhead); min-width: 0; display: flex; flex-direction: column; }
+.akt-lage { text-align: center; font-weight: 600; margin-bottom: var(--s2); }
+.akt-row { display: flex; justify-content: space-between; gap: var(--s2); line-height: 1.6; font-variant-numeric: tabular-nums; }
+.akt-row span:first-child { color: var(--label-2); }
+.akt-row span:last-child { font-weight: 600; white-space: nowrap; }
+.akt-wind { display: flex; justify-content: space-between; align-items: flex-end; margin-top: var(--s3); gap: var(--s2); flex-wrap: wrap; }
+.windwert { display: flex; gap: var(--s2); align-items: flex-end; }
+.windwert > div { line-height: 1.05; font-size: var(--fs-footnote); color: var(--label-2); }
+.windwert > div b { font-size: var(--fs-title3); font-weight: 500; display: block; color: var(--label); font-variant-numeric: tabular-nums; }
+.windrose { width: var(--s8); height: var(--s8); flex: none; color: var(--label-2); }
+.windrose circle { fill: none; stroke: currentColor; stroke-width: var(--strich); stroke-dasharray: 2 3; }
+.windrose path { fill: currentColor; }
+.akt-boe { text-align: right; font-size: var(--fs-footnote); color: var(--label-2); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.akt-punkte { display: flex; gap: 5px; margin-top: auto; padding-top: var(--s2); }
+.akt-punkte i { width: 6px; height: 6px; border-radius: 50%; background: var(--label-3); }
+.akt-punkte i.an { background: var(--label); }
+.akt-r.radar { padding: 0; min-height: calc(var(--s8) * 5.5); }
+.akt-r.radar .akt-punkte { position: absolute; left: var(--s3); bottom: var(--s2); }
+.radar-karte { position: absolute; inset: 0; overflow: hidden; background: color-mix(in srgb, var(--label) 82%, var(--akzent)); isolation: isolate; color: var(--auf-bild); }
+:root[data-ton="dunkel"] .radar-karte { background: var(--bg-2); }
+@media (prefers-color-scheme: dark) { .radar-karte { background: var(--bg-2); } }
+.radar-karte img { position: absolute; max-width: none; width: 256px; height: 256px; }
+.radar-karte .topo { filter: invert(1) grayscale(1) brightness(.55) contrast(1.2); opacity: .7; }
+.radar-punkt { position: absolute; left: 50%; top: 50%; width: var(--s3); height: var(--s3); margin: calc(var(--s3) / -2) 0 0 calc(var(--s3) / -2); border-radius: 50%; background: var(--akzent); border: 2px solid var(--auf-bild); }
+.radar-zeit, .radar-wort { position: absolute; right: 0; padding: 2px var(--s2); font-size: var(--fs-caption); font-weight: 600; background: var(--bild-band); font-variant-numeric: tabular-nums; }
+.radar-zeit { top: 0; border-bottom-left-radius: var(--s2); }
+.radar-wort { bottom: 0; border-top-left-radius: var(--s2); }
+.radar-leer { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s4); text-align: center; font-size: var(--fs-footnote); }
+.akt-stand { grid-column: 1 / -1; border-top: 1px solid var(--trenner); padding: var(--s1) var(--s3); }
+
+/* Stunden: vier feste Spalten, Uhrzeit auf der linken Grenze */
+.stunden { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.std-achse { grid-column: 1 / -1; position: relative; height: calc(var(--s6) + 2px); }
+.std-achse span { position: absolute; top: var(--s2); transform: translateX(-50%); font-size: var(--fs-footnote); font-weight: 600; line-height: 1; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.std-achse span:first-child { transform: none; margin-left: var(--s2); }
+.stunde { padding: 0 var(--s2) var(--s3); border-right: 1px solid var(--trenner); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.stunde:last-child { border-right: 0; }
+.stunde .wsym { width: calc(var(--sym-groesse) * 1.73); height: calc(var(--sym-groesse) * 1.73); margin: var(--s1) auto; }
+.stunde .mm { display: inline-flex; align-items: center; gap: 3px; font-size: var(--fs-footnote); color: var(--label-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stunde b { font-size: var(--fs-body); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Tagesliste: ein gemeinsames Raster mit Subgrid */
+.tage { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; column-gap: var(--s1); }
+.tag { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: var(--s2) var(--s3); font-size: var(--fs-subhead); min-height: var(--tap); font-variant-numeric: tabular-nums; }
+.tag + .tag { border-top: 1px solid var(--trenner); }
+.tag > * { justify-self: center; }
+.tag > :first-child { justify-self: start; }
+.tag > :last-child { justify-self: end; }
+.tag-d { font-size: var(--fs-body); font-weight: 600; line-height: 1.15; color: var(--label); }
+.tag-d span { display: block; color: var(--label-2); font-size: var(--fs-footnote); font-weight: 400; }
+.tag .wsym { width: calc(var(--sym-groesse) * 1.33); height: calc(var(--sym-groesse) * 1.33); }
+.tag-tt { font-size: var(--fs-subhead); line-height: 1.2; color: var(--label-2); }
+.tag-tt b { display: block; color: var(--label); font-size: var(--fs-body); font-weight: 600; }
+.tag-zus { font-size: var(--fs-caption); line-height: 1.3; color: var(--label-2); min-width: 0; }
+.tag-zus div { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+.tag-zus b { color: var(--label); font-weight: 600; }
+.tag .windwert { align-items: center; gap: 3px; }
+.tag .windrose { width: var(--s6); height: var(--s6); }
+.tag .windwert > div b { font-size: var(--fs-body); }
+
+/* Luft, Sonne, Mond, Tipps */
+.ring { width: calc(var(--s8) * 1.5); height: calc(var(--s8) * 1.5); flex: none; }
+.ring circle { fill: none; stroke-width: 6; }
+.ring .spur { stroke: var(--fuellung); }
+.ring[data-wort="gut"] .wert { stroke: var(--gruen); } .ring[data-wort="maessig"] .wert { stroke: var(--orange); } .ring[data-wort="schlecht"] .wert { stroke: var(--rot); }
+.ring text { font: 600 var(--fs-subhead) var(--font); fill: var(--label); text-anchor: middle; dominant-baseline: central; }
+.sonnen-zeilen { display: grid; gap: var(--s1); }
+.sonnen-zeilen div { display: grid; grid-template-columns: var(--s5) minmax(0, 1fr) auto; align-items: center; gap: var(--s2); font-size: var(--fs-subhead); }
+.sonnen-zeilen .ikon { width: var(--s5); height: var(--s5); color: var(--label); }
+.sonnen-zeilen span { color: var(--label-2); }
+.sonnen-zeilen b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.mondscheibe { width: calc(var(--s8) * 1.5); height: calc(var(--s8) * 1.5); flex: none; }
+.mondscheibe .dunkel { fill: color-mix(in srgb, var(--label) 22%, transparent); stroke: var(--label-2); stroke-width: 1; }
+.mondscheibe .hell { fill: var(--label); }
+.mond-zeile { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); font-size: var(--fs-subhead); }
+.mond-zeile div { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.mond-zeile .ikon { width: var(--s5); height: var(--s5); color: var(--label-2); }
+.mond-zeile b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tipps { display: grid; gap: var(--s2); }
+.tipp { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--s2); font-size: var(--fs-subhead); line-height: 1.35; max-inline-size: 65ch; }
+.tipp .ikon { width: var(--s6); height: var(--s6); color: var(--label); }
+
+/* Meteogramm-Modul der Startseite: Bild des Bausteins, die ganze Kachel öffnet Graphs */
+.mg-kachel { position: relative; }
+.mg-kachel .kachel-knopf { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--tap); margin: calc(var(--s3) * -1) 0; text-align: left; width: 100%; }
+.mg-kachel .kachel-knopf::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-kachel); }
+.mg-kachel .chev { color: var(--label-2); }
+#start-meteogramm { border-radius: var(--r-button); overflow: hidden; min-width: 0; width: 100%; margin: 0; min-height: calc(var(--s8) * 5); pointer-events: none; }
+.mg-kachel #start-meteogramm.mg { --mg-flaeche: transparent; --mg-flaeche2: transparent; }
+/* nur das Diagramm zeigen: Modellwahl, Werteliste und Knöpfe gehören in den Reiter Graphs */
+#start-meteogramm > :not(.mg-wrap), #start-meteogramm .mg-randpfeil, #start-meteogramm .mg-zoomhinweis { display: none !important; }
+
+/* Skeleton */
+.skel { background: var(--fuellung); border-radius: var(--r-button); animation: puls 1.4s ease-in-out infinite alternate; }
+@keyframes puls { from { opacity: .45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+/* Zustände */
+.zustand { text-align: center; padding: var(--s8) var(--s4); justify-items: center; }
+.zustand .ikon { width: calc(var(--ikon-groesse) * 2); height: calc(var(--ikon-groesse) * 2); }
+.zustand p { max-inline-size: 65ch; font-size: var(--fs-body); }
+.button { min-height: var(--tap); padding: 0 var(--s5); border-radius: var(--r-button); background: var(--akzent); color: var(--auf-akzent); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); transition: opacity var(--dauer) var(--ease), transform var(--dauer) var(--ease); }
+.button.leise { background: var(--fuellung); color: var(--label); }
+
+/* ---------- Tab-Leiste: schwebende Glas-Pille ---------- */
+.leiste {
+  position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + var(--s2));
+  max-width: min(calc(100% - 2 * var(--rand)), 480px); border-radius: var(--r-chip); padding: var(--leiste-polster);
+  display: flex; align-items: center; gap: 2px;
+}
+.tab { min-width: calc(var(--tap) + var(--s1)); min-height: var(--leiste-hoehe); padding: 0 var(--s3); border-radius: var(--r-chip); display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  color: var(--label); font-size: var(--fs-subhead); font-weight: 600; white-space: nowrap; transition: opacity var(--dauer) var(--ease), transform var(--dauer) var(--ease); }
+.tab[aria-current="page"] { background: var(--akzent); color: var(--auf-akzent); }
+.tab:not([aria-current="page"]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tab span { max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Mehr ---------- */
+.titel-gross { font-size: var(--fs-large-title); font-weight: 700; line-height: 1.2; padding: var(--s2) var(--s4); border-radius: var(--r-kachel); margin-bottom: var(--kachel-abstand); overflow-wrap: anywhere; }
+.abschnitt { margin-top: var(--kachel-abstand); }
+.gruppe > h2 { font-size: var(--fs-caption); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--label-2); padding: var(--s3) var(--s4) var(--s2); }
+.gruppe > .klein { padding: var(--s3) var(--s4); }
+.gruppe { border-radius: var(--r-kachel); overflow: hidden; }
+.gruppe > * + * { border-top: 1px solid var(--trenner); }
+.gruppe > div > * + * { border-top: 1px solid var(--trenner); }
+.suchfeld { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s4); min-height: var(--tap); border-radius: var(--r-kachel); color: var(--label-2); }
+.suchfeld input { flex: 1; min-width: 0; min-height: var(--tap); border: 0; background: none; outline: none; font-size: var(--fs-body); color: var(--label); }
+.suchfeld input::placeholder { color: var(--label-2); opacity: 1; }
+.suchfeld:focus-within { outline: 2px solid var(--label); outline-offset: 2px; }
+.zeile { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s2) 0 var(--s4); }
+.zeile-text { flex: 1; min-width: 0; text-align: left; min-height: var(--tap); display: flex; flex-direction: column; justify-content: center; padding: var(--s1) 0; overflow-wrap: anywhere; }
+.zeile-text small { color: var(--label-2); font-size: var(--fs-footnote); }
+.ikon-knopf { width: var(--tap); height: var(--tap); flex: none; display: grid; place-items: center; color: var(--label-2); border-radius: var(--r-button); }
+.ikon-knopf[aria-pressed="true"] { color: var(--label); }
+.ikon-knopf[aria-pressed="true"] .ikon { fill: currentColor; }
+.segment { display: flex; gap: var(--s1); padding: var(--s1); background: var(--fuellung); border-radius: var(--r-button); }
+.segment button { flex: 1; min-height: var(--tap); border-radius: var(--s2); font-size: var(--fs-subhead); font-weight: 500; }
+.segment button[aria-checked="true"] { background: var(--akzent); color: var(--auf-akzent); font-weight: 600; }
+.einstell { padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+.einstell > span { font-size: var(--fs-subhead); }
+.farbreihe { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.farb-chip { min-height: var(--tap); display: inline-flex; align-items: center; gap: var(--s2); padding: 0 var(--s3); border-radius: var(--r-chip); border: 2px solid transparent; background: var(--fuellung); font-size: var(--fs-subhead); }
+.farb-chip i { width: var(--s5); height: var(--s5); border-radius: 50%; display: block; flex: none; background: var(--punkt); border: 1px solid var(--label-2); }
+.farb-chip .ikon { width: var(--s4); height: var(--s4); display: none; }
+.farb-chip[aria-checked="true"] { border-color: var(--label); font-weight: 600; }
+.farb-chip[aria-checked="true"] .ikon { display: block; }
+.schalter-zeile { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--tap); cursor: pointer; }
+.schalter-zeile > span { display: flex; flex-direction: column; gap: var(--s1); font-size: var(--fs-subhead); }
+.schalter-zeile small { font-size: var(--fs-footnote); color: var(--label-2); }
+.schalter-zeile input { flex: none; width: var(--s6); height: var(--s6); accent-color: var(--akzent); }
+.quellen-liste { padding: var(--s3) var(--s4); display: grid; gap: var(--s2); font-size: var(--fs-subhead); max-inline-size: 65ch; }
+
+/* ---------- Graphs, Karten, Rad/Sat: deckende Kachel, die Bausteine bringen ihr eigenes Bild mit ---------- */
+.ort-zeile { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s3); margin-bottom: var(--s2); border-radius: var(--r-chip); width: fit-content; max-width: 100%; font-size: var(--fs-subhead); font-weight: 600; }
+.ort-zeile .ikon { width: var(--s5); height: var(--s5); }
+#graphs { background: var(--bg-2); border-radius: var(--r-kachel); padding: var(--s2); min-height: calc(var(--s8) * 8); box-shadow: var(--schatten); }
+#graphs.mg { --mg-haft-unten: calc(var(--leiste-oben, calc(var(--leiste-hoehe) + var(--safe-bottom) + var(--s4))) + var(--s2)); }
+/* Bausteine: Knöpfe 44 px, keine Schrift unter 11 px, Kontrast der Marken (Befunde aus der WeddaApp, dort belegt) */
+#graphs .mg-btn { min-height: var(--tap); min-width: var(--tap); }
+#graphs small, #start-meteogramm small { font-size: var(--fs-caption); }
+#graphs .mg-svg .mg-sonne { fill: var(--label-2); }
+#karte { --wk-hoehe: calc(100dvh - var(--kopf-hoehe) - var(--safe-top) - var(--leiste-hoehe) - var(--safe-bottom) - var(--s8) * 4 - var(--tap)); --wk-fertig: var(--akzent-text); border-radius: var(--r-kachel); overflow: hidden; box-shadow: var(--schatten); }
+#karte.wk { min-height: calc(var(--s8) * 10); }
+#karte .wk-leiste { width: var(--tap); }
+#karte .wk-vb-chip[aria-checked="true"] { color: var(--auf-akzent); }
+#karte .wk-ticks, #karte .wk-quelle, #karte .wk-legende { font-size: var(--fs-caption); }
+.hinweis { padding: var(--s4); font-size: var(--fs-body); }
+
+/* ---------- Wetterfoto: Studio im Vollbild ---------- */
+.studio { position: fixed; inset: 0; z-index: 50; background: var(--bg); color: var(--label); display: flex; flex-direction: column; padding: var(--safe-top) var(--safe-right) 0 var(--safe-left); }
+.studio-kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s2) 0 var(--rand); }
+.studio-titel { font-size: var(--fs-title3); font-weight: 600; }
+.studio-zu { min-width: var(--tap); min-height: var(--tap); padding: 0 var(--s2); font-size: var(--fs-body); font-weight: 600; color: var(--akzent-text); border-radius: var(--r-button); }
+.studio-zu:active { opacity: .6; }
+.studio-wurzel { flex: 1; min-height: 0; position: relative; padding-bottom: var(--safe-bottom); }
+.studio-laedt { padding: var(--s6) var(--rand); text-align: center; }
+.studio-laedt .button { margin-top: var(--s4); }
+
+/* ---------- breite Bildschirme (iPad): 4 Spalten, mittel 2, groß 4 ---------- */
+@media (min-width: 768px) {
+  .raster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kachel.k-gross, .kachel.warnung { grid-column: 1 / -1; }
+}
+
+/* ---------- Querformat (iPhone liegend) ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --kopf-hoehe: 40px; --leiste-hoehe: 44px; --leiste-polster: 0px; }
+  .kopf { top: var(--s2); left: max(var(--rand), var(--safe-left)); right: max(var(--rand), var(--safe-right)); padding-top: 0; padding-bottom: 0; }
+  .kopf-knopf { height: calc(var(--kopf-hoehe) - var(--s1)); }
+  .kopf-titel { font-size: var(--fs-title3); display: inline; }
+  .kopf-modell { display: inline; margin-left: var(--s2); }
+  #inhalt { padding-top: calc(var(--kopf-hoehe) + var(--s2) + var(--s3)); }
+  .tab:not([aria-current="page"]) span { position: static; width: auto; height: auto; clip-path: none; }
+  .tab { color: var(--label); font-size: var(--fs-caption); padding: 0 var(--s2); gap: var(--s1); min-width: var(--tap); }
+  .tab .ikon { width: var(--s5); height: var(--s5); }
+  .raster { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; }
+  .raster > .kachel { grid-column: 2; }
+  .raster > .kachel.warnung { grid-column: 1 / -1; }
+  .raster > .aktuell { grid-column: 1; grid-row: span 3; align-self: start; grid-template-columns: 1fr; }
+  .akt-l { border-right: 0; border-bottom: 1px solid var(--trenner); }
+  .akt-temp { font-size: calc(var(--fs-large-title) * .8); }
+  #karte { --wk-hoehe: calc(100dvh - var(--kopf-hoehe) - var(--leiste-hoehe) - var(--s8) * 3); }
+}
+
+/* ---------- große Schrift (app.js setzt die Klassen aus der gemessenen Schriftgröße) ---------- */
+html.schrift-130 .aktuell { grid-template-columns: 1fr; }
+html.schrift-130 .akt-l { border-right: 0; border-bottom: 1px solid var(--trenner); }
+html.schrift-130 .stunden { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.schrift-130 .std-achse { display: none; }
+html.schrift-130 .stunde .uhr-gross { display: block; }
+html.schrift-130 .stunde:nth-child(odd) { border-right: 0; }
+html.schrift-130 .stunde { padding-top: var(--s2); }
+.stunde .uhr-gross { display: none; font-size: var(--fs-footnote); font-weight: 600; color: var(--label-2); }
+html.schrift-130 .mond-zeile { grid-template-columns: 1fr; }
+/* ab 150 %: Zusatzwerte und Wind wandern in eine zweite Zeile unter den Tag */
+html.schrift-150 .tage { grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr); }
+html.schrift-150 .tag-zus, html.schrift-150 .tag .windwert { grid-column: 1 / -1; justify-self: start; }
+html.schrift-150 .tag-zus { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+/* große Titel wachsen nur etwa 60 % mit (wie bei Apple) */
+html.schrift-130 .titel-gross, html.schrift-130 .akt-temp { font-size: calc(var(--fs-large-title) * .88); }
+html.schrift-150 .titel-gross, html.schrift-150 .akt-temp { font-size: calc(var(--fs-large-title) * .8); }
+html.schrift-130 .kopf-titel { font-size: var(--fs-title3); }
+html.schrift-150 .kopf-modell { display: none; }
+
+/* ---------- weniger Durchsicht, höherer Kontrast ---------- */
+@media (prefers-reduced-transparency: reduce) { .warnung { background: color-mix(in srgb, var(--warn) 30%, var(--bg-2)); } }
+@media (prefers-contrast: more) {
+  :root { --label-2: var(--label); --label-3: var(--label); --trenner: var(--label); --glas-bg: var(--bg-2); --glas-rand: var(--label); }
+  .glas { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

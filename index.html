@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monnemwedda</title>
+<meta name="theme-color" content="#142D65">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Monnemwedda">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<!-- Farbwelt vor dem ersten Zeichnen setzen, damit nichts aufblitzt (DESIGN.md „Farbe in der App umschaltbar“) -->
+<script>try { var f = localStorage.getItem('monnemwedda-farbe'); if (f) document.documentElement.dataset.farbe = f; } catch (e) { }</script>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="meteogramm.css">
+<link rel="stylesheet" href="wpkarte.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- Himmel nach Wetterlage (DESIGN.md Regel 13): liegt fest hinter allem, reine Zierde -->
+<div class="himmel" id="himmel" aria-hidden="true">
+  <div class="himmel-verlauf"></div>
+  <div class="himmel-licht"></div>
+  <div class="himmel-effekte" id="himmelEffekte"></div>
+  <div class="himmel-schleier"></div>
+</div>
+
+<header class="kopf glas" id="kopf">
+  <button type="button" class="kopf-knopf" id="kopfOrte" aria-label="Orte und Einstellungen"></button>
+  <div class="kopf-text">
+    <h1 class="kopf-titel" id="kopfTitel">Monnemwedda</h1>
+    <p class="kopf-modell" id="kopfModell">Modell: Beste Mischung</p>
+  </div>
+  <button type="button" class="kopf-knopf" id="kopfTeilen" aria-label="Wetter mit Foto teilen"></button>
+  <button type="button" class="kopf-knopf" id="kopfSuche" aria-label="Ort suchen"></button>
+</header>
+
+<div class="meldung" id="meldung" role="status" hidden></div>
+
+<main id="inhalt">
+  <section class="reiter" id="tab-wetter" aria-label="Wetter"></section>
+  <section class="reiter" id="tab-graphs" aria-label="Graphs" hidden></section>
+  <section class="reiter" id="tab-karten" aria-label="Karten" hidden></section>
+  <section class="reiter" id="tab-radsat" aria-label="Radar und Satellit" hidden></section>
+  <section class="reiter" id="tab-mehr" aria-label="Mehr" hidden></section>
+</main>
+
+<nav class="leiste glas" id="leiste" aria-label="Reiter"></nav>
+
+<!-- Wetterfoto: Kamera-Studio aus lib/kamera-studio/, wird erst bei Bedarf geladen -->
+<div class="studio" id="studio" role="dialog" aria-modal="true" aria-label="Wetterfoto" hidden>
+  <div class="studio-kopf">
+    <h2 class="studio-titel">Wetterfoto</h2>
+    <button type="button" class="studio-zu" id="studioZu">Fertig</button>
+  </div>
+  <div class="studio-wurzel" id="ksWurzel"></div>
+</div>
+
+<script src="symbole.js"></script>
+<script src="ikonen.js"></script>
+<script src="lib/leaflet/leaflet.min.js"></script>
+<script src="meteogramm.js"></script>
+<script src="wpkarte.js"></script>
+<script src="bausteine-einbau.js"></script>
+<script src="mond.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

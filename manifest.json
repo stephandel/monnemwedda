@@ -1,0 +1,23 @@
+{
+  "name": "Monnemwedda",
+  "short_name": "Monnemwedda",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#142D65",
+  "icons": [
+    {
+      "src": "app-symbol-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

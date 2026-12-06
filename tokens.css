@@ -1,0 +1,146 @@
+/* tokens.css – erzeugt vom Design-Konfigurator am 06.12.2026
+   Ersetzt die Variablenwerte aus apple-ui/base.css. Nach base.css einbinden.
+   Vorrang: Die Werte hier gelten vor den Standardwerten aus base.css, auch bei der Schriftskala.
+   Stimmung: verspielt, normal, mit lebendiger Bewegung */
+
+:root {
+  /* Schrift */
+  --font: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --font-display: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --fs-large-title: 2.125rem;   /* 34 px */
+  --fs-title1: 1.75rem;        /* 28 px */
+  --fs-title2: 1.375rem;        /* 22 px */
+  --fs-title3: 1.25rem;        /* 20 px */
+  --fs-body: 1.0625rem;          /* 17 px */
+  --fs-subhead: 0.9375rem;       /* 15 px */
+  --fs-footnote: 0.8125rem;      /* 13 px */
+  --fs-caption: 0.75rem;       /* 12 px */
+  --fs-hero: 6.3125rem;          /* 101 px */
+  --lh: 1.36;
+  --typo-ratio: apple; /* feste Apple-Stufen statt Faktor */
+
+  /* Abstände (Dichte × 1.00) */
+  --s1: 4px;   --s2: 8px;   --s3: 12px;   --s4: 16px;   --s5: 20px;   --s6: 24px;   --s8: 32px;
+  --tap: 44px;
+  --rand: 12px;
+  --kachel-abstand: 11px;   /* Lücke zwischen den Kacheln */
+  --abstand-faktor: 1;   /* schon in --s1 … --s8 eingerechnet */
+  --sym-groesse: 30px;   /* Wettersymbol in Listen; Aktuell 112 px, Stunden 60 px */
+  --ikon-groesse: 24px;   /* Bedien-Symbole */
+  --r-kachel: 16px; --r-button: 12px; --r-chip: 999px;
+
+  /* Stimmung (verspielt (100 von 100 zwischen seriös und verspielt), Farbton eher warm (um 5° wärmer gedreht), Farbigkeit kräftig (115 % Farbkraft), Schatten deutlich) */
+  --stimmung: 100;             /* 0 seriös … 100 verspielt */
+  --farbton-verschiebung: -5deg;   /* schon in alle Farben eingerechnet; minus = wärmer */
+  --farbigkeit: 1.15;        /* Faktor für die Chroma (OKLCH), schon eingerechnet */
+  --schatten-staerke: 1.54;  /* 0 = keine, 1 = normal, 2 = doppelt */
+  --schatten-knopf: 0 2px 7px rgba(20,30,60,0.11);
+
+  /* Bewegung */
+  --dauer: 320ms;
+  --ease: cubic-bezier(.34,1.3,.64,1);
+
+  /* Symbole */
+  --strich: 1.5;
+  --ikon-set: linie;
+  --wetter-symbole: klassisch;
+
+  /* Glas */
+  --glas-blur: 29px;
+  --glas-saettigung: 160%;
+
+  /* Tagesfarben: aus */
+  --tag-staerke: 0;
+
+  /* Himmel nach Wetterlage */
+  --himmel-klar: linear-gradient(180deg, #327AF0 0%, #6CAFFC 52%, #BDE0FD 100%);
+  --himmel-daemmerung: linear-gradient(180deg, #2A3072 0%, #B15382 52%, #FDA15B 100%);
+  --himmel-bewoelkt: linear-gradient(180deg, #4E627C 0%, #7A8CA2 52%, #A8B6C5 100%);
+  --himmel-nebel: linear-gradient(180deg, #55626F 0%, #7E8A96 52%, #A6B0B9 100%);
+  --himmel-regen: linear-gradient(180deg, #2E3A50 0%, #4F5F79 52%, #798A9F 100%);
+  --himmel-gewitter: linear-gradient(180deg, #1C1C33 0%, #373052 52%, #625474 100%);
+  --himmel-schnee: linear-gradient(180deg, #556E8F 0%, #8199B5 52%, #B3C4D6 100%);
+  --himmel-nacht: linear-gradient(180deg, #080A21 0%, #171A43 52%, #2D3169 100%);
+  --hintergrund-modus: himmel;
+  --abdunkeln: 0.2;
+  --kopf-hoehe: 50px;
+  --leiste-hoehe: 50px;
+
+  /* Safe Areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Hell */
+  --akzent: #142D65;            /* oklch(31.4% 0.104 263) */
+  --akzent-hover: #051A51;
+  --akzent-tint: #E1EBFE;      /* zarte Fläche, z. B. ausgewählte Zeile */
+  --akzent-fuellung: color-mix(in srgb, var(--akzent) 20%, transparent);
+  --auf-akzent: #FFFFFF;       /* Text auf Akzentfläche, 13,2:1 */
+  --bg: #F2F2F8;
+  --bg-2: #FFFFFF;
+  --label: #000000;
+  --label-2: rgba(60,60,67,0.72);
+  --label-3: rgba(60,60,67,.3);
+  --trenner: rgba(60,60,67,.29);
+  --fuellung: rgba(120,120,128,.2);
+  --glas-bg: rgba(255,255,255,0.2);
+  --glas-rand: rgba(255,255,255,.4);
+  --glas-schatten: 0 10px 40px rgba(0,0,0,0.18);
+  --akzent-2: var(--label);   /* keine Zweitfarbe: Werte in Textfarbe */
+  --schatten: 0 4px 13px rgba(20,30,60,0.09);
+  --gruen: #34C759; --orange: #FF9500; --rot: #FF3B30;
+  --tag-a: oklch(72% 0.000 90 / .28);
+  --tag-b: oklch(72% 0.000 90 / .28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --akzent: #5882DD;            /* oklch(61.9% 0.146 264) */
+    --akzent-hover: #6996F1;
+    --akzent-tint: #16284C;      /* zarte Fläche, z. B. ausgewählte Zeile */
+    --akzent-fuellung: color-mix(in srgb, var(--akzent) 20%, transparent);
+    --auf-akzent: #000000;       /* Text auf Akzentfläche, 5,7:1 */
+    --bg: #000000;
+    --bg-2: #1C1C1E;
+    --label: #FFFFFF;
+    --label-2: rgba(235,235,245,.6);
+    --label-3: rgba(235,235,245,.3);
+    --trenner: rgba(84,84,88,.6);
+    --fuellung: rgba(120,120,128,.36);
+    --glas-bg: rgba(28,28,30,0.61);
+    --glas-rand: rgba(255,255,255,.15);
+    --glas-schatten: 0 10px 40px rgba(0,0,0,0.70);
+    --akzent-2: var(--label);   /* keine Zweitfarbe: Werte in Textfarbe */
+    --schatten: 0 4px 13px rgba(0,0,0,0.29);
+    --gruen: #30D158; --orange: #FF9F0A; --rot: #FF453A;
+    --tag-a: oklch(72% 0.008 286 / .28);
+    --tag-b: oklch(72% 0.008 286 / .28);
+  }
+}
+
+@media (min-width: 768px) { :root { --rand: 16px; } }
+@media (prefers-reduced-motion: reduce) { :root { --dauer: 0ms; } }
+
+/* Glas: nur auf schwebenden Flächen (Kopfzeile, Tab-Leiste, Knöpfe und Chips, Kacheln) */
+.glas {
+  background: var(--glas-bg);
+  border: 1px solid var(--glas-rand);
+  box-shadow: var(--glas-schatten);
+  -webkit-backdrop-filter: blur(var(--glas-blur)) saturate(var(--glas-saettigung));
+  backdrop-filter: blur(var(--glas-blur)) saturate(var(--glas-saettigung));
+}
+@supports not (backdrop-filter: blur(1px)) { .glas { background: color-mix(in srgb, var(--bg-2) 92%, transparent); } }
+@media (prefers-reduced-transparency: reduce) { .glas { background: var(--bg-2); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* Nutzung der Tagesfarben in einer Liste */
+.liste > .tag:nth-child(odd)  { background: var(--tag-a); }
+.liste > .tag:nth-child(even) { background: var(--tag-b); }
+
+/* Knopf-Schatten im Dunkelmodus */
+@media (prefers-color-scheme: dark) { :root { --schatten-knopf: 0 2px 7px rgba(0,0,0,0.34); } }
+
+/* Schatten nur auf Kacheln und Knöpfen */
+.kachel { box-shadow: var(--schatten); }
+.button, .chip { box-shadow: var(--schatten-knopf); }

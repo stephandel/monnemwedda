@@ -1,0 +1,11 @@
+node_modules/
+pruefung/
+.DS_Store
+# Arbeitsunterlagen bleiben lokal (die App braucht sie nicht)
+CLAUDE.md
+DESIGN.md
+PRUEFAUFTRAG.md
+LIESMICH.md
+STAND.md
+design.json
+tokens.json
