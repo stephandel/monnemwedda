@@ -27,7 +27,7 @@
    Text liegt auf Glas über dem Himmel. Nebentext wird deshalb aus der Textfarbe gemischt, damit er überall 4,5:1 erreicht.
    Bei dunklem Himmel (alles außer „klar“) setzt app.js data-ton="dunkel" und übernimmt die Dunkel-Werte aus tokens.css. */
 :root {
-  --label-2: color-mix(in srgb, var(--label) 86%, transparent);
+  --label-2: color-mix(in srgb, var(--label) 90%, transparent);      /* 90 statt 86 %: auch im Schatten direkt unter dem Kopf 4,5:1 (tools/glaskontrast.js, 08.12.2026) */
   --akzent-text: color-mix(in srgb, var(--akzent) 70%, var(--label));
   --himmel: var(--himmel-klar);
   --auf-bild: var(--bg-2);                                             /* Schrift auf Fotos und dunkler Karte */
