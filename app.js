@@ -13,6 +13,8 @@
   var WARNUNGEN = 'https://api.brightsky.dev/alerts';
   var GEO = 'https://geocoding-api.open-meteo.com/v1/search';
   var RAINVIEWER = 'https://api.rainviewer.com/public/weather-maps.json';
+  // Tagestext „Heute in Monnem“: schreibt Claude jeden Morgen aus den Wetterdaten (tools/tagestext.js, läuft bei GitHub), liegt als Datei neben der App
+  var TAGESTEXT = 'tagestext.json', TAGESTEXT_ORT = 'mannheim';
   var TOPO = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
   // Webcam „Mannheim-Oststadt“: nur mit schriftlicher Erlaubnis des Betreibers (DESIGN.md Regel 28).
   // Stand 06.12.2026: Erlaubnis liegt nicht vor, deshalb aus. Zum Einschalten erlaubt: true setzen und die Bildadresse eintragen.
@@ -77,6 +79,7 @@
   var kleinerTab = 'wetter';  // letzter Reiter ohne Vollbild-Blatt (Rückweg bei „immer im Vollbild“)
   var suchTreffer = [], suchText = '';
   var radarBild = null;       // {host, pfad, zeit}
+  var tagestext = speicher.lesen('tagestext', null);   // { datum, ort, text, erstellt }: letzter geholter Tagestext, gezeigt wird nur der von heute
   var startMg = null;         // { knoten, schluessel, gebaut }: das Meteogramm der Startseite überlebt das Neuzeichnen
   var graphsSchluessel = '';
   var TEST_LAGE = (/[?&]lage=([a-z]+)/.exec(location.search) || [])[1] || '';   // nur zum Prüfen: Himmel fest wählen (?lage=klar)
@@ -144,9 +147,21 @@
   }
   function json(adresse) { return fetch(adresse).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
   function still(p) { return p.catch(function () { return null; }); }   // Luft und Warnungen dürfen fehlen, das Wetter bleibt
+  // Der Tagestext darf fehlen oder kaputt sein: dann bleibt die Kachel weg, das Wetter bleibt
+  function tagestextLaden() {
+    if (ort.id !== TAGESTEXT_ORT) return;
+    fetch(TAGESTEXT, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
+      if (!j || typeof j.text !== 'string' || typeof j.datum !== 'string') return;
+      var neu = { datum: j.datum, ort: String(j.ort || ''), text: j.text.slice(0, 600), erstellt: String(j.erstellt || '') };
+      if (tagestext && tagestext.datum === neu.datum && tagestext.text === neu.text) return;
+      tagestext = neu; speicher.schreiben('tagestext', neu);
+      if (tab === 'wetter' && status === 'ok') zeichnen();
+    }).catch(function () { });
+  }
   function laden(erneut) {
     status = daten && !erneut ? 'ok' : (daten ? 'ok' : 'laden');
     if (!daten) zeichnen();
+    tagestextLaden();
     var fuer = ort, gemerkt = speicher.lesen('daten-' + ort.id, null);
     var luft = still(json(LUFT + '?latitude=' + ort.lat + '&longitude=' + ort.lon + '&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide&timezone=auto'));
     var warn = inDeutschland(ort) ? still(json(WARNUNGEN + '?lat=' + ort.lat + '&lon=' + ort.lon)) : Promise.resolve(null);
@@ -412,6 +427,14 @@
     return '<article class="kachel glas" aria-label="Was heute geht">' + kopf('check', 'Was heute geht') +
       (l.length ? '<ul class="tipps">' + l.map(function (x) { return '<li class="tipp">' + Ikon(x[0]) + '<span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' : '<p class="tipp"><span></span><span>Heute nichts Besonderes</span></p>') + '</article>';
   }
+  // „Heute in Monnem“: nur für Mannheim und nur, wenn der Text vom heutigen Tag ist (Datum der Wetterdaten); sonst keine Kachel
+  function tagestextModul(m) {
+    var t = tagestext;
+    if (ort.id !== TAGESTEXT_ORT || !t || t.ort !== TAGESTEXT_ORT || !t.text || !t.text.trim() || t.datum !== m.jetzt.slice(0, 10)) return '';
+    var um = isNaN(Date.parse(t.erstellt)) ? '' : ' · ' + stand(Date.parse(t.erstellt)) + ' Uhr';
+    return '<article class="kachel glas tagestext" aria-label="Heute in Monnem">' + kopf('cloudsun', 'Heute in Monnem') +
+      '<p class="tt-text">' + esc(t.text.trim()) + '</p><p class="tt-fuss">Text: Claude (KI), aus den Wetterdaten' + um + '</p></article>';
+  }
   function meteogrammModul() {
     return '<article class="kachel glas mg-kachel" aria-label="Meteogramm">' +
       '<button type="button" class="kachel-knopf tippbar" id="mgAuf" aria-label="Meteogramm der nächsten 48 Stunden, im Reiter Graphs öffnen"><span class="kachel-kopf">' + Ikon('chart') + 'Meteogramm</span>' + Ikon('chevron', 'chev') + '</button>' +
@@ -429,7 +452,7 @@
       return;
     }
     if (startMg && startMg.knoten.parentNode) startMg.knoten.remove();   // vor dem Neuzeichnen herausnehmen, sonst geht das Diagramm verloren
-    s.innerHTML = '<div class="raster">' + [warnModul(), webcamModul(), aktuellModul(m), stundenModul(m), tageModul(m), luftModul(), sonneModul(m), mondModul(m), meteogrammModul(), tippsModul(m)].join('') + '</div>' +
+    s.innerHTML = '<div class="raster">' + [warnModul(), webcamModul(), aktuellModul(m), tagestextModul(m), stundenModul(m), tageModul(m), luftModul(), sonneModul(m), mondModul(m), meteogrammModul(), tippsModul(m)].join('') + '</div>' +
       quellenZeile(['wetter', 'warn', 'luft'].concat(ansicht === 2 ? ['radar', 'karte'] : []));
     startMeteogrammEinsetzen();
     if (ansicht === 2) radarKachelFuellen();

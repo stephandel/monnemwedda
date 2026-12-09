@@ -253,6 +253,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .tipps { display: grid; gap: var(--s2); }
 .tipp { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--s2); font-size: var(--fs-subhead); line-height: 1.35; max-inline-size: 65ch; }
 .tipp .ikon { width: var(--s6); height: var(--s6); color: var(--label); }
+/* Tagestext „Heute in Monnem“ (von Claude geschrieben): Fließtext, darunter klein der Verfasser */
+.tt-text { font-size: var(--fs-body); line-height: 1.4; max-inline-size: 65ch; overflow-wrap: break-word; }
+.tt-fuss { font-size: var(--fs-caption); color: var(--label-2); }
 
 /* Meteogramm-Modul der Startseite: Bild des Bausteins, die ganze Kachel öffnet Graphs */
 .mg-kachel { position: relative; }
