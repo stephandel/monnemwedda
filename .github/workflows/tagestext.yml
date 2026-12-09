@@ -8,10 +8,12 @@
 # Vorsicht mit fremdem Code: Das Paket wird ohne Install-Skripte geholt, das Schreibrecht aufs Repo bekommt nur der letzte Schritt.
 name: Tagestext
 
+# Stand 09.12.2026: Die tägliche Automatik ist auf Stephans Wunsch noch AUS, der Lauf startet nur von Hand (Actions → Tagestext → Run workflow).
+# Zum Einschalten die drei Zeilen mit „schedule“ und „cron“ wieder aktivieren.
 on:
-  schedule:
-    - cron: '10 4 * * *'
-    - cron: '40 5 * * *'
+  # schedule:
+  #   - cron: '10 4 * * *'
+  #   - cron: '40 5 * * *'
   workflow_dispatch:
 
 permissions:
