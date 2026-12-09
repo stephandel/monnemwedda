@@ -427,10 +427,16 @@
     return '<article class="kachel glas" aria-label="Was heute geht">' + kopf('check', 'Was heute geht') +
       (l.length ? '<ul class="tipps">' + l.map(function (x) { return '<li class="tipp">' + Ikon(x[0]) + '<span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' : '<p class="tipp"><span></span><span>Heute nichts Besonderes</span></p>') + '</article>';
   }
-  // „Heute in Monnem“: nur für Mannheim und nur, wenn der Text vom heutigen Tag ist (Datum der Wetterdaten); sonst keine Kachel
+  // Heutiges Datum in Mannheim (JJJJ-MM-TT) nach der Uhr des Geräts
+  function heuteBerlin() {
+    try { var t = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(function (x) { t[x.type] = x.value; }); return t.year + '-' + t.month + '-' + t.day; }
+    catch (e) { return ''; }
+  }
+  // „Heute in Monnem“: nur für Mannheim und nur, wenn der Text vom heutigen Tag ist; sonst keine Kachel.
+  // Das Datum muss zu den Wetterdaten UND zur Uhr des Geräts passen: Gemerktes Wetter von gestern (Start ohne Netz) darf keinen Text „heute …“ zeigen.
   function tagestextModul(m) {
     var t = tagestext;
-    if (ort.id !== TAGESTEXT_ORT || !t || t.ort !== TAGESTEXT_ORT || !t.text || !t.text.trim() || t.datum !== m.jetzt.slice(0, 10)) return '';
+    if (ort.id !== TAGESTEXT_ORT || !t || t.ort !== TAGESTEXT_ORT || typeof t.text !== 'string' || !t.text.trim() || t.datum !== m.jetzt.slice(0, 10) || t.datum !== heuteBerlin()) return '';
     var um = isNaN(Date.parse(t.erstellt)) ? '' : ' · ' + stand(Date.parse(t.erstellt)) + ' Uhr';
     return '<article class="kachel glas tagestext" aria-label="Heute in Monnem">' + kopf('cloudsun', 'Heute in Monnem') +
       '<p class="tt-text">' + esc(t.text.trim()) + '</p><p class="tt-fuss">Text: Claude (KI), aus den Wetterdaten' + um + '</p></article>';

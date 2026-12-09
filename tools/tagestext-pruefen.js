@@ -63,21 +63,37 @@ const kachel = p => p.evaluate(() => {
   {
     const { k, p } = await seite(b, tt({ datum: '2020-01-01' }));
     const m = await kachel(p), da = await p.evaluate(() => !!document.querySelector('.aktuell'));
-    melde('Alter Text (anderes Datum): keine Kachel, Wetter bleibt', !m && da && !p.fehler.length, m ? 'Kachel wird gezeigt' : p.fehler.join(' | '));
+    melde('Alter Text (anderes Datum): keine Kachel, Wetter bleibt', !m && da && !p.fehler.length, m ? 'Kachel wird gezeigt' : (da ? '' : 'Wetter fehlt (Open-Meteo nicht erreichbar?) ') + p.fehler.join(' | '));
     await k.close();
   }
   // 3. Anderer Ort: keine Kachel
   {
     const { k, p } = await seite(b, tt(), {}, 'mengerschied');
     const m = await kachel(p), da = await p.evaluate(() => !!document.querySelector('.aktuell'));
-    melde('Anderer Ort (Mengerschied): keine Kachel, Wetter bleibt', !m && da && !p.fehler.length, m ? 'Kachel wird gezeigt' : p.fehler.join(' | '));
+    melde('Anderer Ort (Mengerschied): keine Kachel, Wetter bleibt', !m && da && !p.fehler.length, m ? 'Kachel wird gezeigt' : (da ? '' : 'Wetter fehlt (Open-Meteo nicht erreichbar?) ') + p.fehler.join(' | '));
     await k.close();
   }
   // 4. Datei fehlt, ist leer oder kaputt: keine Kachel, kein Skriptfehler
   for (const [name, inhalt] of [['fehlt', null], ['ist leer', '{"datum":"","ort":"mannheim","text":""}'], ['ist kaputt', '{kein json'], ['hat falschen Aufbau', '[1,2]']]) {
     const { k, p } = await seite(b, inhalt);
     const m = await kachel(p), da = await p.evaluate(() => !!document.querySelector('.aktuell'));
-    melde(`Datei ${name}: keine Kachel, Wetter bleibt, kein Skriptfehler`, !m && da && !p.fehler.length, m ? 'Kachel wird gezeigt' : p.fehler.join(' | '));
+    melde(`Datei ${name}: keine Kachel, Wetter bleibt, kein Skriptfehler`, !m && da && !p.fehler.length, m ? 'Kachel wird gezeigt' : (da ? '' : 'Wetter fehlt (Open-Meteo nicht erreichbar?) ') + p.fehler.join(' | '));
+    await k.close();
+  }
+  // 4b. Gestern zuletzt geöffnet, heute ohne Netz: Das gemerkte Wetter und der gemerkte Text sind von gestern, die Kachel darf nicht „heute“ sagen
+  {
+    const k = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    const p = await k.newPage();
+    await p.route('**/tagestext.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: tt() }));
+    await p.goto(ADRESSE + '?lage=klar', { waitUntil: 'networkidle' });
+    await p.waitForTimeout(1500);
+    const vorher = await kachel(p);
+    await p.clock.install({ time: new Date(Date.now() + 26 * 3600e3) });   // die Uhr des Geräts steht jetzt auf morgen
+    await p.route(/open-meteo\.com|brightsky\.dev/, r => r.abort());
+    await p.reload({ waitUntil: 'load' });
+    await p.waitForTimeout(1500);
+    const m = await kachel(p), da = await p.evaluate(() => !!document.querySelector('.aktuell'));
+    melde('Gemerktes Wetter und gemerkter Text von gestern, ohne Netz: keine Kachel, das gemerkte Wetter bleibt', !!vorher && !m && da, !vorher ? 'Vorbereitung: Kachel fehlte schon vorher' : m ? 'Kachel von gestern wird gezeigt' : da ? '' : 'Wetter fehlt');
     await k.close();
   }
   // 5. Text mit HTML-Zeichen wird als Text gezeigt, nicht ausgeführt

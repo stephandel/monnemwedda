@@ -4,6 +4,8 @@
 # Zeiten in Weltzeit (UTC): 04:10 ist 05:10 Uhr im Winter und 06:10 Uhr im Sommer. Der zweite Lauf fängt einen ausgefallenen ersten auf;
 # ist der Text von heute schon da, tut er nichts und kostet nichts.
 # Schlägt das Schreiben fehl, endet der Lauf trotzdem grün mit einer Warnung (sonst verschickt GitHub E-Mails): Die App zeigt dann keine Kachel.
+# Rot (mit E-Mail von GitHub) wird der Lauf nur, wenn GitHub selbst, das Holen des Pakets oder das Ablegen scheitert.
+# Vorsicht mit fremdem Code: Das Paket wird ohne Install-Skripte geholt, das Schreibrecht aufs Repo bekommt nur der letzte Schritt.
 name: Tagestext
 
 on:
@@ -25,16 +27,20 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Claude-Paket holen (feste Version, wird nicht ins Repo gelegt)
-        run: npm install --no-save --no-audit --no-fund @anthropic-ai/sdk@1.18.0
+        run: npm install --no-save --no-audit --no-fund --ignore-scripts @anthropic-ai/sdk@1.18.0
       - name: Tagestext schreiben
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node tools/tagestext.js || echo "::warning::Der Tagestext wurde nicht geschrieben, die App zeigt heute keine Kachel."
       - name: Neuen Text ablegen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet -- tagestext.json; then echo "Kein neuer Text."; exit 0; fi
           git config user.name "Tagestext (automatisch)"
@@ -42,4 +48,4 @@ jobs:
           git add tagestext.json
           git commit -m "Tagestext vom $(date -u +%d.%m.%Y)"
           git pull --rebase origin main
-          git push origin HEAD:main
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main

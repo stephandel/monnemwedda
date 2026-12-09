@@ -36,8 +36,8 @@ async function json(adresse) {
   if (!r.ok) throw new Error('HTTP ' + r.status + ' von ' + new URL(adresse).host);
   return r.json();
 }
-const rund = v => v == null || isNaN(v) ? '–' : String(Math.round(v));
-const komma = v => v == null || isNaN(v) ? '–' : (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
+const rund = v => !Number.isFinite(v) ? '–' : String(Math.round(v));
+const komma = v => !Number.isFinite(v) ? '–' : (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
 // WMO-Wettercode in Worten (grob, wie in app.js)
 function wetterwort(c) {
   if (c >= 95) return 'Gewitter'; if (c === 85 || c === 86) return 'Schneeschauer'; if (c >= 80) return 'Regenschauer';
@@ -45,17 +45,21 @@ function wetterwort(c) {
   if (c >= 61) return 'Regen'; if (c >= 51) return 'Nieselregen'; if (c === 45 || c === 48) return 'Nebel';
   if (c === 3) return 'bedeckt'; if (c === 2) return 'wolkig'; if (c === 1) return 'heiter'; return 'klar';
 }
-// Fasst die Stunden eines Tagesabschnitts in einer Zeile zusammen
+// Fasst die Stunden eines Tagesabschnitts in einer Zeile zusammen.
+// Temperatur, Wetter, Bewölkung und Wind gelten zur vollen Stunde (von … bis); Niederschlag, Schnee und Sonne sind bei Open-Meteo die Summe der Stunde davor,
+// für den Abschnitt 6–9 Uhr zählen dort also die Werte von 7, 8 und 9 Uhr.
 function abschnitt(h, datum, name, von, bis) {
   const idx = h.time.map((t, i) => (t.slice(0, 10) === datum && +t.slice(11, 13) >= von && +t.slice(11, 13) <= bis ? i : -1)).filter(i => i >= 0);
   if (!idx.length) return null;
+  const danach = idx.map(i => i + 1).filter(i => i < h.time.length);
   const werte = f => idx.map(i => h[f] && h[f][i]).filter(v => v != null);
-  const min = f => Math.min(...werte(f)), max = f => Math.max(...werte(f)), summe = f => werte(f).reduce((a, v) => a + v, 0);
+  const min = f => Math.min(...werte(f)), max = f => Math.max(...werte(f));
+  const summe = f => danach.map(i => h[f] && h[f][i]).filter(v => v != null).reduce((a, v) => a + v, 0);
   const codes = werte('weather_code'), haeufig = codes.slice().sort((a, b) => codes.filter(c => c === b).length - codes.filter(c => c === a).length || b - a)[0];
   return name + ' (' + von + '–' + (bis + 1) + ' Uhr): ' + wetterwort(haeufig) + (Math.max(...codes) !== haeufig ? ', zeitweise ' + wetterwort(Math.max(...codes)) : '') +
     ', ' + rund(min('temperature_2m')) + ' bis ' + rund(max('temperature_2m')) + ' °C (gefühlt bis ' + rund(min('apparent_temperature')) + ' °C)' +
     ', Niederschlag ' + komma(summe('precipitation')) + ' mm' + (summe('snowfall') > 0 ? ' (davon Schnee ' + komma(summe('snowfall')) + ' cm)' : '') +
-    ', Regenrisiko bis ' + rund(max('precipitation_probability')) + ' %, Sonne ' + rund(summe('sunshine_duration') / 60) + ' min, Bewölkung ' + rund(summe('cloud_cover') / idx.length) + ' %' +
+    ', Regenrisiko bis ' + rund(max('precipitation_probability')) + ' %, Sonne ' + rund(summe('sunshine_duration') / 60) + ' min, Bewölkung ' + rund(werte('cloud_cover').reduce((a, v) => a + v, 0) / idx.length) + ' %' +
     ', Böen bis ' + rund(max('wind_gusts_10m')) + ' km/h';
 }
 function lageText(w, warnungen) {
@@ -76,12 +80,14 @@ function lageText(w, warnungen) {
     (a.expires ? ' bis ' + new Date(a.expires).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '')));
   return { heute, text: zeilen.join('\n') };
 }
-// Prüft, was Claude geliefert hat: nur schlichter Text in der erlaubten Länge kommt in die App
+// Prüft, was Claude geliefert hat: nur schlichter Text in der erlaubten Länge kommt in die App (die App gibt ihn ohnehin nur als Text aus).
+// Abgelehnt werden Adressen (auch ohne http, auch E-Mail), Formatierung, Emojis und unsichtbare Steuerzeichen.
 function saeubern(roh) {
-  const t = String(roh || '').replace(/\s+/g, ' ').trim().replace(/^["„»]+|["“«]+$/g, '').trim();
+  const t = String(roh || '').replace(/\s+/g, ' ').trim().replace(/^["„“»«]+|["“”»«]+$/g, '').trim();
   if (t.length < MIN) throw new Error('Text zu kurz (' + t.length + ' Zeichen)');
   if (t.length > MAX) throw new Error('Text zu lang (' + t.length + ' Zeichen)');
-  if (/[<>{}\[\]*#_`|\\]|https?:|www\./i.test(t)) throw new Error('Text enthält Zeichen oder Adressen, die nicht hineingehören');
+  if (/[<>{}\[\]#`|\\@]|\*\*|__|\w:\/\/|mailto:|www\.|[a-zäöüß0-9-]\.(de|com|org|net|info|eu|io|ly|app|me|co|to|gl)\b/i.test(t)) throw new Error('Text enthält Zeichen oder Adressen, die nicht hineingehören');
+  if (/[\p{Cc}\p{Cf}\p{Co}\p{Extended_Pictographic}]/u.test(t)) throw new Error('Text enthält Emojis oder unsichtbare Zeichen');
   return t;
 }
 async function schreibenLassen(lage) {

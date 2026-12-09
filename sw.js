@@ -3,7 +3,7 @@
    - index.html und JSON: erst aus dem Netz, ohne Netz aus dem Zwischenspeicher.
    - Übrige Hülle (CSS, JS, Bilder, Leaflet): sofort aus dem Zwischenspeicher, im Hintergrund auffrischen.
    - Wetterdaten, Karten und Radar kommen von fremden Diensten und gehen direkt ins Netz; den letzten Stand merkt sich app.js. */
-const VERSION = 'monnemwedda-651bffe045';
+const VERSION = 'monnemwedda-443145bef2';
 const HUELLE = ['./', 'index.html', 'app.css', 'app.js', 'mond.js', 'base.css', 'tokens.css', 'symbole.js', 'ikonen.js', 'manifest.json', 'kamera-studio.json',
   'meteogramm.js', 'meteogramm.css', 'wpkarte.js', 'wpkarte.css', 'bausteine-einbau.js', 'apple-touch-icon.png', 'app-symbol-1024.png',
   'lib/kamera-studio/ks-symbole.js', 'lib/kamera-studio/ks-engine.js', 'lib/kamera-studio/ks-studio.js', 'lib/kamera-studio/ks-studio.css',
