@@ -1035,7 +1035,7 @@
     // Höchst- und Tiefstwert am Bildrand: die Zahl rückt so weit nach innen, dass sie ganz zu lesen ist (nur mit tempSchlicht,
     // dort lässt sich das Bild nicht verschieben). Gilt nur, solange der Punkt selbst im Bild ist.
     function markenEinruecken(){
-      var links = el.scroll.scrollLeft + geo.padL, rechts = el.scroll.scrollLeft + el.scroll.clientWidth;
+      var links = el.scroll.scrollLeft + (el.achse ? el.achse.offsetWidth : 0), rechts = el.scroll.scrollLeft + el.scroll.clientWidth;
       Array.prototype.forEach.call(el.scroll.querySelectorAll('.mg-mark[data-x]'), function(m){
         var x0 = parseFloat(m.getAttribute('data-x')), halb = m.getComputedTextLength() / 2 + 3, xx = x0;
         if (x0 >= links && x0 <= rechts && rechts - links > 2 * halb) xx = Math.max(links + halb, Math.min(rechts - halb, x0));
