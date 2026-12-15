@@ -230,6 +230,7 @@
 .mg-ax-punkt { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .mg-ax-tick { position: absolute; right: 8px; font-family: var(--mg-mono); font-size: 11px; color: var(--mg-text-still); line-height: 14px; }
 .mg-ax-wert { position: absolute; right: 3px; font-family: var(--mg-mono); font-size: 11px; font-weight: 700; line-height: 14px; padding: 1px 3px; border-radius: 4px; background: var(--mg-flaeche); box-shadow: 0 0 0 1px currentColor; z-index: 1; }
+.mg-ax-wert-voll { background: currentColor; -webkit-text-fill-color: #1c1c1e; }   /* tempSchlicht: Kästchen in der Zeilenfarbe gefüllt, dunkle Zahl */
 .mg-ax-wert[hidden] { display: none; }
 .mg-ax-datum { position: absolute; left: 0; padding: 0 10px 0 8px; display: flex; align-items: center; background: var(--mg-flaeche); font-size: 12px; font-weight: 700; color: var(--mg-text); white-space: nowrap; border-radius: 0 6px 6px 0; }
 .mg-cursor { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; border-left: 2px solid var(--mg-text); opacity: 0.85; pointer-events: none; }

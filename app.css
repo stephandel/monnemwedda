@@ -264,8 +264,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .mg-kachel .chev { color: var(--label-2); }
 #start-meteogramm { border-radius: var(--r-button); overflow: hidden; min-width: 0; width: 100%; margin: 0; min-height: calc(var(--s8) * 5); pointer-events: none; }
 .mg-kachel #start-meteogramm.mg { --mg-flaeche: transparent; --mg-flaeche2: transparent; }
-/* das Kästchen mit dem aktuellen Wert deckt die Achsenzahl darunter ab (wie im Reiter Graphs), sonst stehen zwei Zahlen übereinander */
-#start-meteogramm .mg-ax-wert { background: var(--bg-2); }
 /* nur das Diagramm zeigen: Modellwahl, Werteliste und Knöpfe gehören in den Reiter Graphs */
 #start-meteogramm > :not(.mg-wrap), #start-meteogramm .mg-randpfeil, #start-meteogramm .mg-zoomhinweis { display: none !important; }
 

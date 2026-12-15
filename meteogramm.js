@@ -714,7 +714,7 @@
           var txt = (g.z.id === 'welle' || g.z.id === 'tide' || g.z.id === 'regen' || (g.z.id === 'wasser' && t % 1)) ? dez(t, 1) : Math.round(t);
           a.push('<div class="mg-ax-tick" style="top:' + ty + 'px">' + txt + '</div>');
         });
-        if (g.z.wertlinie) a.push('<div class="mg-ax-wert" id="' + kid('wlw-' + g.z.id) + '" style="color:' + g.z.farbe + '" hidden></div>');
+        if (g.z.wertlinie) a.push('<div class="mg-ax-wert' + (TEMP_SCHLICHT && g.z.id === 'temp' ? ' mg-ax-wert-voll' : '') + '" id="' + kid('wlw-' + g.z.id) + '" style="color:' + g.z.farbe + '" hidden></div>');
       });
       a.push('<div class="mg-ax-datum" id="' + kid('ax-datum') + '" style="top:0;height:' + BAND_TAG + 'px"></div>');
       el.achse.innerHTML = a.join('');
@@ -776,7 +776,7 @@
       if (z.extrema === 'tag') {
         tagesExtrema(F).forEach(function(e){
           s.push('<circle cx="' + x(e.i) + '" cy="' + g.yv(e.v) + '" r="3" fill="' + z.farbe + '"/>');
-          if (24 * pxH >= 60) s.push('<text class="mg-mark" x="' + x(e.i) + '" y="' + (e.hoch ? g.yv(e.v) - 7 : g.yv(e.v) + 14) + '" text-anchor="middle">' + (e.hoch ? '↑ ' : '↓ ') + Math.round(e.v) + '°</text>');
+          if (24 * pxH >= 60) s.push('<text class="mg-mark" data-x="' + x(e.i) + '" x="' + x(e.i) + '" y="' + (e.hoch ? g.yv(e.v) - 7 : g.yv(e.v) + 14) + '" text-anchor="middle">' + (e.hoch ? '↑ ' : '↓ ') + Math.round(e.v) + '°</text>');
         });
       }
       if (z.extrema === 'tide') {
@@ -1029,6 +1029,17 @@
         marke.textContent = String(c.wert);
         marke.style.top = Math.max(g.y0 - 2, Math.min(g.y0 + g.h - 12, yy - 8)) + 'px';
         marke.hidden = false;
+      });
+      if (TEMP_SCHLICHT) markenEinruecken();
+    }
+    // Höchst- und Tiefstwert am Bildrand: die Zahl rückt so weit nach innen, dass sie ganz zu lesen ist (nur mit tempSchlicht,
+    // dort lässt sich das Bild nicht verschieben). Gilt nur, solange der Punkt selbst im Bild ist.
+    function markenEinruecken(){
+      var links = el.scroll.scrollLeft + geo.padL, rechts = el.scroll.scrollLeft + el.scroll.clientWidth;
+      Array.prototype.forEach.call(el.scroll.querySelectorAll('.mg-mark[data-x]'), function(m){
+        var x0 = parseFloat(m.getAttribute('data-x')), halb = m.getComputedTextLength() / 2 + 3, xx = x0;
+        if (x0 >= links && x0 <= rechts && rechts - links > 2 * halb) xx = Math.max(links + halb, Math.min(rechts - halb, x0));
+        m.setAttribute('x', xx);
       });
     }
 
