@@ -174,6 +174,9 @@
     // werteKlug: true würde nur zeigen, was gerade etwas aussagt - Stephan will aber immer alle Werte sehen (06.10.2026),
     // deshalb ist das aus, solange es niemand einschaltet.
     var WERTE_KLUG = cfg.werteKlug === true;
+    // tempSchlicht (15.12.2026, Startseite Monnemwedda): Temperaturzeile nur als dünne Linie, ohne „gefühlt“ und ohne
+    // getönte Fläche; Vergangenes in der Textfarbe, ab „jetzt“ in der Zeilenfarbe; die Wertlinie deutlicher gepunktet.
+    var TEMP_SCHLICHT = cfg.tempSchlicht === true;
     // Vollbild (07.10.2026): Knopf in der Leiste oder Doppeltipp auf die Lupe. Die Seite kann über
     // cfg.vollbild(an) ihre eigenen Leisten ausblenden; der Baustein selbst setzt die Klasse mg-vollbild.
     // Seit A32 (21.10.2026) ist das ein Blatt über dem ganzen Bildschirm: „Fertig“, Esc und Zurück schließen,
@@ -739,8 +742,11 @@
           s.push('<rect class="mg-balken" x="' + bx + '" y="' + y1 + '" width="' + bw + '" height="' + Math.max(0, g.y0 + g.h - y1) + '" fill="' + farbe + '"/>');
         }
       } else {
-        zeichneLinie(s, g, x, n, F, z.farbe, 'mg-linie', true);
-        if (z.feld2 && daten[z.feld2]) zeichneLinie(s, g, x, n, daten[z.feld2], z.farbe, 'mg-linie2', false);
+        if (TEMP_SCHLICHT && z.id === 'temp') zeichneLinieGeteilt(s, g, x, n, F, z.farbe);
+        else {
+          zeichneLinie(s, g, x, n, F, z.farbe, 'mg-linie', true);
+          if (z.feld2 && daten[z.feld2]) zeichneLinie(s, g, x, n, daten[z.feld2], z.farbe, 'mg-linie2', false);
+        }
       }
 
       // Wahrscheinlichkeit als dünne Linie über den Millimeter-Balken
@@ -788,7 +794,7 @@
       }
 
       // Waagerechte Linie auf Höhe des gewählten Werts (Lage wird beim Wischen nachgeführt)
-      if (z.wertlinie) s.push('<line class="mg-wertlinie" id="' + kid('wl-' + z.id) + '" x1="' + x(0) + '" x2="' + x(n - 1) + '" y1="0" y2="0" stroke="' + z.farbe + '" visibility="hidden"/>');
+      if (z.wertlinie) s.push('<line class="mg-wertlinie' + (TEMP_SCHLICHT && z.id === 'temp' ? ' mg-wertlinie-klar' : '') + '" id="' + kid('wl-' + z.id) + '" x1="' + x(0) + '" x2="' + x(n - 1) + '" y1="0" y2="0" stroke="' + z.farbe + '" visibility="hidden"/>');
       // Der Punkt auf der Kurve an der gewählten Stelle liegt seit 08.10.2026 nicht mehr im SVG, sondern in der
       // Ebene .mg-punkte ueber dem schwarzen Strich (siehe wertlinienSetzen) - sonst verdeckt der Strich den Punkt.
 
@@ -823,6 +829,17 @@
       s.push('<path class="' + klasse + '" d="' + pfad + '" stroke="' + farbe + '"/>');
     }
 
+    // Linie an der Stelle „jetzt“ geteilt: davor in der Textfarbe (per CSS), danach in der Zeilenfarbe. Keine Fläche.
+    function zeichneLinieGeteilt(s, g, x, n, F, farbe){
+      var vor = [], nach = [], j = idxJetzt;
+      for (var i = 0; i < n; i++) if (F[i] != null) (i <= j ? vor : nach).push([x(i), g.yv(F[i])]);
+      if (vor.length && nach.length) {   // Punkt genau bei „jetzt“ (zwischen zwei Stunden gemittelt) verbindet beide Teile
+        var a = vor[vor.length - 1], b = nach[0], k = (x(j) - a[0]) / (b[0] - a[0]), m = [x(j), a[1] + (b[1] - a[1]) * k];
+        vor.push(m); nach.unshift(m);
+      }
+      if (vor.length > 1) s.push('<path class="mg-linie mg-linie-fein mg-linie-vorbei" d="' + pfadAus(vor, false) + '"/>');
+      if (nach.length > 1) s.push('<path class="mg-linie mg-linie-fein" d="' + pfadAus(nach, false) + '" stroke="' + farbe + '"/>');
+    }
     function pfadAus(p, glatt){
       if (!glatt) return p.map(function(q, k){ return (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
       var d = 'M' + p[0][0].toFixed(1) + ' ' + p[0][1].toFixed(1);

@@ -63,8 +63,9 @@
     return mgBauen('graphs', ort, ["temp", "sonne", "wolken", "regen", "wind"], { werteKlug: false, wertePaare: [["regen", "wolken"]] });
   }
   // Meteogramm-Modul der Startseite (mittel): Zeilen Temperatur, Niederschlag
+  // tempSchlicht (Stephan, 15.12.2026): Temperatur als dünne Linie, Vergangenes in Textfarbe, ohne „gefühlt“ und ohne Fläche
   function startMeteogramm(ort) {
-    return mgBauen('start', ort, ["temp", "regen"]);
+    return mgBauen('start', ort, ["temp", "regen"], { tempSchlicht: true });
   }
 
   // ---------- Karten, Radar, Satellit (wpkarte.js, braucht Leaflet) ----------
